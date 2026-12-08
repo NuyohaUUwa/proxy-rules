@@ -1,0 +1,14 @@
+# 个人自定义直连与国内防误杀白名单（置于去广告之前）
+
+# 财经与国内高频数据源（补齐上游 geosite/cn 缺失项）
+cls.cn
+10jqka.com.cn
+
+# 国内大厂防广告规则误杀白名单
+ynuf.alipay.com
+kepler.jd.com
+keplerapi.jd.com
+mapi.m.jd.com
+ad.12306.cn
+ad.10010.com
+=cn.bing.com

@@ -1,0 +1,21 @@
+# 其他海外 AI 服务补充规则（路由至「🤖 AI 服务」，默认走日本节点）
+perplexity.ai
+grok.com
+x.ai
+sora.com
+aistudio.google.com
+notebooklm.google.com
+labs.google
+jules.google.com
+antigravity.google
+=daily-cloudcode-pa.googleapis.com
+=cloudcode-pa.googleapis.com
+cursor.sh
+cursor.com
+poe.com
+meta.ai
+githubcopilot.com
+copilot.github.com
+chatgpt.com
+oaistatic.com
+oaiusercontent.com

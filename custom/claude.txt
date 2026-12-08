@@ -1,0 +1,32 @@
+# Claude / Anthropic 专属规则（路由至 Fail-Closed 分组「🏠 AI 家宽」）
+# 支持语法：无前缀=DOMAIN-SUFFIX | =精确域名 | kw:关键词 | ip:CIDR | ip6:IPv6 CIDR | asn:ASN | process:进程名(仅Mihomo)
+
+# 官方核心域名后缀
+claude.ai
+anthropic.com
+clau.de
+claude.com
+claude.dev
+claudeusercontent.com
+claudemcpclient.com
+claudemcpcontent.com
+modelcontextprotocol.io
+anthropic.auth0.com
+
+# 认证与静态资源精确域名
+=servd-anthropic-website.b-cdn.net
+=cdn.usefathom.com
+=cdn.growthbook.io
+
+# 关键词兜底（拦截未来新子域/新服务）
+kw:anthropic
+kw:claude
+
+# IP CIDR / IPv6 / ASN 兜底（防止直连 IP 泄露）
+ip:160.79.104.0/23
+ip:160.79.104.0/21
+ip6:2607:6bc0::/48
+asn:399358
+
+# 桌面客户端 / CLI 进程匹配（仅 Mihomo/Clash 生效，Shadowrocket 自动跳过）
+process:claude

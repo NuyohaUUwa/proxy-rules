@@ -1,0 +1,65 @@
+name: Build and Publish Proxy Rules
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Weekly sync with upstream MetaCubeX rules (Monday 04:00 CST)
+    - cron: '0 20 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Mihomo binary for MRS compilation
+        run: |
+          MIHOMO_VERSION="v1.19.16"
+          URL="https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-compatible-${MIHOMO_VERSION}.gz"
+          if ! curl -fsSL "$URL" -o /tmp/mihomo.gz; then
+            TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+            curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${TAG}/mihomo-linux-amd64-compatible-${TAG}.gz" -o /tmp/mihomo.gz
+          fi
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+
+      - name: Run source security & syntax checks
+        env:
+          FORBIDDEN_REGEX: ${{ secrets.FORBIDDEN_REGEX }}
+        run: python3 scripts/check.py
+
+      - name: Build Mihomo MRS & Shadowrocket artifacts
+        env:
+          RELEASE_BASE: https://raw.githubusercontent.com/${{ github.repository }}/release
+        run: python3 scripts/build.py --mihomo /tmp/mihomo --out dist
+
+      - name: Validate built artifacts
+        env:
+          FORBIDDEN_REGEX: ${{ secrets.FORBIDDEN_REGEX }}
+        run: python3 scripts/check.py --dist dist
+
+      - name: Publish clean orphan release branch
+        run: |
+          cd dist
+          git init -b release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(release): build $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
