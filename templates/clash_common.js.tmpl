@@ -85,11 +85,20 @@ function main(config, profileName) {
     config = {};
   }
 
-  // 1. 提取并删除本地私密叠加层规则锚点 (P0-2)
+  // 1. 提取并删除本地私密叠加层规则锚点与家宽跨订阅锚点 (P0-2)
   const localPrependRules = Array.isArray(config['x-local-prepend-rules'])
     ? uniqueStrings(config['x-local-prepend-rules'])
     : [];
   delete config['x-local-prepend-rules'];
+
+  const configuredProviders =
+    config['proxy-providers'] && typeof config['proxy-providers'] === 'object'
+      ? Object.keys(config['proxy-providers']).filter(k => typeof k === 'string' && k.trim().length > 0)
+      : [];
+  const requestedHomeProviders = Array.isArray(config['x-home-proxy-providers'])
+    ? uniqueStrings(config['x-home-proxy-providers']).filter(k => configuredProviders.includes(k))
+    : configuredProviders;
+  delete config['x-home-proxy-providers'];
 
   // 2. 提取订阅节点并构建防崩策略组 (P0-3 & §4.1)
   const rawProxies = Array.isArray(config.proxies)
@@ -208,10 +217,12 @@ function main(config, profileName) {
   };
 
   // Fail-Closed：🏠 AI 家宽首位永远为 REJECT，宁断不漏
+  // 跨订阅 proxy-providers 仅挂载到此分组（绝不挂进 ⚡ 自动选择 / 地区组，防止日常流量偷跑家宽）
   const aiHomeSelect = {
     name: '🏠 AI 家宽',
     type: 'select',
-    proxies: ['REJECT', ...validProxies]
+    proxies: ['REJECT', ...validProxies],
+    ...(requestedHomeProviders.length > 0 ? { use: requestedHomeProviders } : {})
   };
 
   const aiSelect = {

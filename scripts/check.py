@@ -118,6 +118,10 @@ vm.runInContext(code, ctx);
 const sample = {
   ipv6: true,
   'x-local-prepend-rules': ['DOMAIN-SUFFIX,example.test,DIRECT'],
+  'x-home-proxy-providers': ['home_extra'],
+  'proxy-providers': {
+    home_extra: { type: 'http', url: 'https://example.invalid/sub', path: './proxy-providers/home-extra.yaml' }
+  },
   dns: { 'fake-ip-filter': ['+.example.test'] },
   proxies: [
     { name: '剩余流量：100GB' },
@@ -129,8 +133,15 @@ const sample = {
 };
 const out = ctx.main(sample, 'test');
 if ('x-local-prepend-rules' in out) throw new Error('x-local-prepend-rules not deleted');
+if ('x-home-proxy-providers' in out) throw new Error('x-home-proxy-providers not deleted');
 const aiHome = out['proxy-groups'].find(g => g.name === '🏠 AI 家宽');
 if (!aiHome || aiHome.proxies[0] !== 'REJECT') throw new Error('🏠 AI 家宽 must start with REJECT');
+if (!Array.isArray(aiHome.use) || aiHome.use[0] !== 'home_extra') throw new Error('🏠 AI 家宽 missing use provider');
+for (const g of out['proxy-groups']) {
+  if (g.name !== '🏠 AI 家宽' && g.use && g.use.length > 0) {
+    throw new Error('Non-home group must not attach home proxy-providers: ' + g.name);
+  }
+}
 if (!aiHome.proxies.includes('🇺🇸 US-Direct-Home 01')) throw new Error('Direct node wrongly filtered');
 if (aiHome.proxies.includes('剩余流量：100GB')) throw new Error('Info node not filtered');
 const hk = out['proxy-groups'].find(g => g.name === '🇭🇰 香港节点');
