@@ -22,15 +22,16 @@ ROOT = Path(__file__).resolve().parent.parent
 # Generic credential / proxy URI / specific non-RFC-mask LAN host IP patterns
 GENERIC_FORBIDDEN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("proxy_uri", re.compile(r"\b(?:ss|ssr|vmess|vless|trojan|hysteria2?|tuic|anytls)://", re.IGNORECASE)),
-    ("secret_field", re.compile(r"\b(?:password|passwd|uuid|private_key)\s*[:=]\s*['\"]?[A-Za-z0-9._-]{6,}", re.IGNORECASE)),
-    ("token_param", re.compile(r"(?:\?|&)token=[A-Za-z0-9._-]{8,}", re.IGNORECASE)),
+    ("secret_field", re.compile(r"\b(?:password|passwd|uuid|private[_-]key|api[_-]key|auth[-_]str|secret|token)\s*[:=]\s*['\"]?[A-Za-z0-9._-]{8,}", re.IGNORECASE)),
+    ("token_param", re.compile(r"(?:\?|&)(?:token|key|secret|sub|auth)=[A-Za-z0-9._-]{8,}", re.IGNORECASE)),
     ("github_pat", re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
-    # Disallow concrete host LAN IPs (allow generic subnet prefixes like 192.168.0.0/16)
-    ("concrete_lan_host_ip", re.compile(r"\b192\.168\.(?:[1-9]\d*|0)\.(?:[1-9]\d*)(?!\s*/)")),
-    ("concrete_cgnat_host_ip", re.compile(r"\b10\.(?:[1-9]\d*)\.(?:[1-9]\d*)\.(?:[1-9]\d*)(?!\s*/)")),
+    # Disallow concrete private LAN subnets/hosts (allow generic 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10)
+    ("concrete_lan_ip", re.compile(r"\b192\.168\.(?:[1-9]\d*\.\d+|0\.[1-9]\d*)\b")),
+    ("concrete_10_ip", re.compile(r"\b10\.(?:[1-9]\d*\.\d+\.\d+|0\.[1-9]\d*\.\d+|0\.0\.[1-9]\d*)\b")),
+    ("concrete_cgnat_ip", re.compile(r"\b100\.(?:6[5-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b")),
 ]
 
-TEXT_EXTS = {".txt", ".md", ".py", ".js", ".tmpl", ".conf", ".list", ".yml", ".yaml", ".json"}
+TEXT_EXTS = {".txt", ".md", ".py", ".js", ".sh", ".tmpl", ".conf", ".list", ".yml", ".yaml", ".json", ".env", ".toml", ".ini", ".cfg"}
 
 
 def iter_scan_files(include_dist: bool) -> list[Path]:
@@ -122,7 +123,10 @@ const sample = {
   'proxy-providers': {
     home_extra: { type: 'http', url: 'https://example.invalid/sub', path: './proxy-providers/home-extra.yaml' }
   },
-  dns: { 'fake-ip-filter': ['+.example.test'] },
+  dns: {
+    'fake-ip-filter': ['+.example.test'],
+    'nameserver-policy': { '+.example.test': ['https://dns.alidns.com/dns-query'] }
+  },
   proxies: [
     { name: '剩余流量：100GB' },
     { name: '🇯🇵 日本 01' },
@@ -135,24 +139,45 @@ const out = ctx.main(sample, 'test');
 if ('x-local-prepend-rules' in out) throw new Error('x-local-prepend-rules not deleted');
 if ('x-home-proxy-providers' in out) throw new Error('x-home-proxy-providers not deleted');
 const aiHome = out['proxy-groups'].find(g => g.name === '🏠 AI 家宽');
-if (!aiHome || aiHome.proxies[0] !== 'REJECT') throw new Error('🏠 AI 家宽 must start with REJECT');
+if (!aiHome || aiHome.proxies.length !== 1 || aiHome.proxies[0] !== 'REJECT') {
+  throw new Error('🏠 AI 家宽 with provider must have proxies=[REJECT] only');
+}
 if (!Array.isArray(aiHome.use) || aiHome.use[0] !== 'home_extra') throw new Error('🏠 AI 家宽 missing use provider');
 for (const g of out['proxy-groups']) {
   if (g.name !== '🏠 AI 家宽' && g.use && g.use.length > 0) {
     throw new Error('Non-home group must not attach home proxy-providers: ' + g.name);
   }
 }
-if (!aiHome.proxies.includes('🇺🇸 US-Direct-Home 01')) throw new Error('Direct node wrongly filtered');
-if (aiHome.proxies.includes('剩余流量：100GB')) throw new Error('Info node not filtered');
+const autoG = out['proxy-groups'].find(g => g.name === '⚡ 自动选择');
+if (!autoG.proxies.includes('🇺🇸 US-Direct-Home 01')) throw new Error('Direct node wrongly filtered');
+if (autoG.proxies.includes('剩余流量：100GB')) throw new Error('Info node not filtered');
 const hk = out['proxy-groups'].find(g => g.name === '🇭🇰 香港节点');
 if (hk) throw new Error('Empty HK group should not exist');
 const aiSvc = out['proxy-groups'].find(g => g.name === '🤖 AI 服务');
 if (aiSvc.proxies[0] !== '🇯🇵 日本节点') throw new Error('AI default must be JP');
 if (!out.dns || out.dns.ipv6 !== true) throw new Error('DNS must inherit ipv6');
 if (!out.dns['fake-ip-filter'].includes('+.example.test')) throw new Error('fake-ip-filter lost local entry');
+if (!out.dns['nameserver-policy']['+.example.test']) throw new Error('nameserver-policy lost local entry');
 if (out.rules[0] !== 'DOMAIN-SUFFIX,example.test,DIRECT') throw new Error('local prepend rule not first');
+const claudeIdx = out.rules.findIndex(r => r.includes('claude.ai,🏠 AI 家宽'));
+const directIdx = out.rules.findIndex(r => r === 'RULE-SET,direct_extra,DIRECT');
+if (claudeIdx < 0 || directIdx < 0 || claudeIdx > directIdx) {
+  throw new Error('CLAUDE_RULES must precede direct_extra');
+}
 for (const g of out['proxy-groups']) {
   if (!Array.isArray(g.proxies) || g.proxies.length === 0) throw new Error('Empty group: ' + g.name);
+}
+
+// Without x-home-proxy-providers, 🏠 AI 家宽 falls back to [REJECT, ...validProxies] and attaches no use
+const noProvOut = ctx.main({
+  ipv6: false,
+  'proxy-providers': { unrequested: { type: 'http', url: 'https://example.invalid/x' } },
+  proxies: [{ name: '🇯🇵 日本 01' }, { name: '🇺🇸 US-Direct-Home 01' }]
+}, 'no-prov');
+const aiHomeNoProv = noProvOut['proxy-groups'].find(g => g.name === '🏠 AI 家宽');
+if (aiHomeNoProv.use) throw new Error('Unrequested proxy-provider must not auto-attach');
+if (aiHomeNoProv.proxies[0] !== 'REJECT' || !aiHomeNoProv.proxies.includes('🇺🇸 US-Direct-Home 01')) {
+  throw new Error('🏠 AI 家宽 fallback list invalid');
 }
 
 // Edge case: zero proxies

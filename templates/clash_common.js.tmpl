@@ -97,7 +97,7 @@ function main(config, profileName) {
       : [];
   const requestedHomeProviders = Array.isArray(config['x-home-proxy-providers'])
     ? uniqueStrings(config['x-home-proxy-providers']).filter(k => configuredProviders.includes(k))
-    : configuredProviders;
+    : [];
   delete config['x-home-proxy-providers'];
 
   // 2. 提取订阅节点并构建防崩策略组 (P0-3 & §4.1)
@@ -217,11 +217,12 @@ function main(config, profileName) {
   };
 
   // Fail-Closed：🏠 AI 家宽首位永远为 REJECT，宁断不漏
+  // 当本地已显式挂载家宽 proxy-providers 时，仅暴露 REJECT + 家宽 provider 节点（不混入主订阅机房节点）；
   // 跨订阅 proxy-providers 仅挂载到此分组（绝不挂进 ⚡ 自动选择 / 地区组，防止日常流量偷跑家宽）
   const aiHomeSelect = {
     name: '🏠 AI 家宽',
     type: 'select',
-    proxies: ['REJECT', ...validProxies],
+    proxies: requestedHomeProviders.length > 0 ? ['REJECT'] : ['REJECT', ...validProxies],
     ...(requestedHomeProviders.length > 0 ? { use: requestedHomeProviders } : {})
   };
 
@@ -393,12 +394,17 @@ function main(config, profileName) {
   const ipv6Enabled = Boolean(config.ipv6);
   const CN_DOH = ['https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query'];
 
+  const existingNameserverPolicy =
+    config.dns && config.dns['nameserver-policy'] && typeof config.dns['nameserver-policy'] === 'object'
+      ? config.dns['nameserver-policy']
+      : {};
   const nameserverPolicy = {
     'rule-set:cn_domain': CN_DOH,
     'rule-set:direct_extra': CN_DOH,
     '+.lan': 'system',
     '+.local': 'system',
-    '+.home.arpa': 'system'
+    '+.home.arpa': 'system',
+    ...existingNameserverPolicy
   };
   for (const dom of CUSTOM_DIRECT_DNS_DOMAINS) {
     nameserverPolicy[dom] = CN_DOH;
@@ -435,14 +441,14 @@ function main(config, profileName) {
     // Layer 2: 局域网与私有地址 (静态内联，0 网络依赖)
     ...PRIVATE_RULES,
 
-    // Layer 3: 个人自定义直连 & 国内防误杀白名单
+    // Layer 3: Claude / Anthropic 专属家宽 (静态内联，严格置于任何直连/广告规则之前防上游误杀直连泄露)
+    ...CLAUDE_RULES,
+
+    // Layer 4: 个人自定义直连 & 国内防误杀白名单
     ...(HAS_CUSTOM_DIRECT ? ['RULE-SET,custom_direct,DIRECT'] : []),
 
-    // Layer 4: Apple 中国区 & 微软中国 / Windows Update 直连
+    // Layer 5: Apple 中国区 & 微软中国 / Windows Update 直连
     'RULE-SET,direct_extra,DIRECT',
-
-    // Layer 5: Claude / Anthropic 专属家宽 (静态内联，0 网络依赖，Fail-Closed)
-    ...CLAUDE_RULES,
 
     // Layer 6: 其他海外 AI 服务 (默认日本)
     ...(HAS_CUSTOM_AI ? ['RULE-SET,custom_ai,🤖 AI 服务'] : []),

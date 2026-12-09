@@ -342,7 +342,12 @@ def build(release_base: str, out_dir: Path, mihomo_bin: str) -> None:
         )
     )
 
-    direct_extra_domains = collect_domains("direct_extra")
+    direct_extra_domains = [
+        d for d in collect_domains("direct_extra")
+        if not is_excluded(d, anthropic_roots)
+        and "anthropic" not in d
+        and "claude" not in d
+    ]
 
     # Ads: strip Sentry, domestic false positives, custom_direct, and Anthropic
     ads_exclude_roots = set(ADS_EXCLUDE_SUBSTRINGS) | custom_direct_roots | anthropic_roots
@@ -350,6 +355,22 @@ def build(release_base: str, out_dir: Path, mihomo_bin: str) -> None:
         d for d in collect_domains("ads")
         if not is_excluded(d, ads_exclude_roots)
     ]
+
+    # Upstream sanity bounds: abort on empty/truncated upstream responses
+    min_bounds = {
+        "anthropic": (anthropic_domains, 5),
+        "ai": (ai_domains, 50),
+        "tiktok": (tiktok_domains, 10),
+        "media": (media_domains, 100),
+        "dev": (dev_domains, 500),
+        "direct_extra": (direct_extra_domains, 200),
+        "ads": (ads_domains, 200),
+    }
+    for key, (items, min_count) in min_bounds.items():
+        if len(items) < min_count:
+            raise RuntimeError(
+                f"Upstream sanity check failed for {key}: got {len(items)} (< {min_count})"
+            )
 
     # 3. Prepare output directory cleanly
     if out_dir.exists():

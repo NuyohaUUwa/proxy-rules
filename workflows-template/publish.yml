@@ -17,21 +17,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Set up Python & Node
-        uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
-      - name: Install Mihomo binary for MRS compilation
+      - name: Install verified Mihomo binary for MRS compilation
         run: |
           MIHOMO_VERSION="v1.19.16"
+          MIHOMO_SHA256="3393345527c6628f47c295e2f1dfd182454800f964f3211f606d3aab0fdfc5a9"
           URL="https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-compatible-${MIHOMO_VERSION}.gz"
-          if ! curl -fsSL "$URL" -o /tmp/mihomo.gz; then
-            TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
-            curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${TAG}/mihomo-linux-amd64-compatible-${TAG}.gz" -o /tmp/mihomo.gz
-          fi
+          curl -fsSL "$URL" -o /tmp/mihomo.gz
+          echo "${MIHOMO_SHA256}  /tmp/mihomo.gz" | sha256sum -c -
           gunzip -f /tmp/mihomo.gz
           chmod +x /tmp/mihomo
           /tmp/mihomo -v
@@ -53,13 +52,17 @@ jobs:
 
       - name: Publish clean orphan release branch
         run: |
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           cd dist
           git init -b release
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "chore(release): build $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+          GIT_CONFIG_VALUE_0="${AUTH_HEADER}" \
           git push --force origin release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

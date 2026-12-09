@@ -40,21 +40,21 @@ udp-policy-not-supported-behaviour = REJECT
 💻 开发与办公 = select, 🚀 节点选择, 🇺🇸 美国节点, 🇯🇵 日本节点, 🇸🇬 新加坡节点, 🇭🇰 香港节点, 🌐 非港自动, DIRECT
 
 # ---------------- 自动测速与地区策略组（仅剔除提示节点，不排除含 Direct 的家宽/专线） ----------------
-⚡ 自动选择 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*$
+⚡ 自动选择 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*$
 
-🌐 非港自动 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|中国|回国|大陆|澳门|🇨🇳|🇲🇴|(?<![a-z])cn(?![a-z])|(?<![a-z])mo(?![a-z])|china|macau|macao)).*$
+🌐 非港自动 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|中国|回国|大陆|澳门|🇨🇳|🇲🇴|(?<![a-z])cn(?![a-z])|(?<![a-z])mo(?![a-z])|china|macau|macao)).*$
 
-🇭🇰 香港节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong).*$
+🇭🇰 香港节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong).*$
 
-🇹🇼 台湾节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(台湾|台北|新北|台中|高雄|深台|沪台|广台|台\s*[-_]?\d|🇹🇼|(?<![a-z])tw(?![a-z])|taiwan).*$
+🇹🇼 台湾节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(台湾|台北|新北|台中|高雄|深台|沪台|广台|台\s*[-_]?\d|🇹🇼|(?<![a-z])tw(?![a-z])|taiwan).*$
 
-🇯🇵 日本节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka).*$
+🇯🇵 日本节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka).*$
 
-🇸🇬 新加坡节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(新加坡|狮城|深新|沪新|广新|新\s*[-_]?\d|🇸🇬|(?<![a-z])sg(?![a-z])|singapore).*$
+🇸🇬 新加坡节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(新加坡|狮城|深新|沪新|广新|新\s*[-_]?\d|🇸🇬|(?<![a-z])sg(?![a-z])|singapore).*$
 
-🇺🇸 美国节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(美国|洛杉矶|圣何塞|硅谷|西雅图|纽约|芝加哥|达拉斯|凤凰城|深美|沪美|广美|美\s*[-_]?\d|🇺🇸|(?<![a-z])us(?![a-z])|(?<![a-z])usa(?![a-z])|united\s*states|america).*$
+🇺🇸 美国节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(美国|洛杉矶|圣何塞|硅谷|西雅图|纽约|芝加哥|达拉斯|凤凰城|深美|沪美|广美|美\s*[-_]?\d|🇺🇸|(?<![a-z])us(?![a-z])|(?<![a-z])usa(?![a-z])|united\s*states|america).*$
 
-🌍 其他节点 = url-test, url=http://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|台湾|台北|新北|台中|高雄|深台|沪台|广台|台\s*[-_]?\d|🇹🇼|(?<![a-z])tw(?![a-z])|taiwan|日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka|新加坡|狮城|深新|沪新|广新|新\s*[-_]?\d|🇸🇬|(?<![a-z])sg(?![a-z])|singapore|美国|洛杉矶|圣何塞|硅谷|西雅图|纽约|芝加哥|达拉斯|凤凰城|深美|沪美|广美|美\s*[-_]?\d|🇺🇸|(?<![a-z])us(?![a-z])|(?<![a-z])usa(?![a-z])|united\s*states|america)).*$
+🌍 其他节点 = url-test, url=https://www.gstatic.com/generate_204, interval=600, timeout=5, tolerance=50, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|台湾|台北|新北|台中|高雄|深台|沪台|广台|台\s*[-_]?\d|🇹🇼|(?<![a-z])tw(?![a-z])|taiwan|日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka|新加坡|狮城|深新|沪新|广新|新\s*[-_]?\d|🇸🇬|(?<![a-z])sg(?![a-z])|singapore|美国|洛杉矶|圣何塞|硅谷|西雅图|纽约|芝加哥|达拉斯|凤凰城|深美|沪美|广美|美\s*[-_]?\d|🇺🇸|(?<![a-z])us(?![a-z])|(?<![a-z])usa(?![a-z])|united\s*states|america)).*$
 
 [Rule]
 # ==============================================================================
@@ -63,14 +63,14 @@ udp-policy-not-supported-behaviour = REJECT
 __SR_PRIVATE_RULES__
 
 # ==============================================================================
-# 2. 个人自定义直连、国内防误杀与 Apple/Microsoft 中国区直连
-# ==============================================================================
-RULE-SET,__RELEASE_BASE__/sr/direct_extra.list,DIRECT
-
-# ==============================================================================
-# 3. Claude / Anthropic 专属家宽 (静态内联，0 网络依赖，Fail-Closed)
+# 2. Claude / Anthropic 专属家宽 (静态内联，严格置于任何直连/广告规则之前，Fail-Closed)
 # ==============================================================================
 __SR_CLAUDE_RULES__
+
+# ==============================================================================
+# 3. 个人自定义直连、国内防误杀与 Apple/Microsoft 中国区直连
+# ==============================================================================
+RULE-SET,__RELEASE_BASE__/sr/direct_extra.list,DIRECT
 
 # ==============================================================================
 # 4. 其他海外 AI 服务 (默认日本节点)

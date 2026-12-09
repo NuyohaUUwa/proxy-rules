@@ -23,10 +23,11 @@ kw:anthropic
 kw:claude
 
 # IP CIDR / IPv6 / ASN 兜底（防止直连 IP 泄露）
-ip:160.79.104.0/23
 ip:160.79.104.0/21
 ip6:2607:6bc0::/48
 asn:399358
 
 # 桌面客户端 / CLI 进程匹配（仅 Mihomo/Clash 生效，Shadowrocket 自动跳过）
 process:claude
+process:Claude.exe
+process:claude.exe
