@@ -154,7 +154,15 @@ if (autoG.proxies.includes('剩余流量：100GB')) throw new Error('Info node n
 const hk = out['proxy-groups'].find(g => g.name === '🇭🇰 香港节点');
 if (hk) throw new Error('Empty HK group should not exist');
 const aiSvc = out['proxy-groups'].find(g => g.name === '🤖 AI 服务');
-if (aiSvc.proxies[0] !== '🇯🇵 日本节点') throw new Error('AI default must be JP');
+if (!aiSvc || aiSvc.proxies[0] !== '🛡️ AI 故障转移') throw new Error('AI default must be 🛡️ AI 故障转移');
+const aiFb = out['proxy-groups'].find(g => g.name === '🛡️ AI 故障转移');
+if (!aiFb || aiFb.type !== 'fallback' || aiFb.proxies[0] !== '📌 AI 固定节点' || aiFb.proxies[1] !== '🇯🇵 日本节点') {
+  throw new Error('🛡️ AI 故障转移 must be fallback [📌 AI 固定节点, 🇯🇵 日本节点, ...]');
+}
+const aiFix = out['proxy-groups'].find(g => g.name === '📌 AI 固定节点');
+if (!aiFix || aiFix.type !== 'select' || aiFix.proxies[0] !== '🇯🇵 日本 01' || aiFix.use) {
+  throw new Error('📌 AI 固定节点 must be select with JP first and no use');
+}
 if (!out.dns || out.dns.ipv6 !== true) throw new Error('DNS must inherit ipv6');
 if (!out.dns['fake-ip-filter'].includes('+.example.test')) throw new Error('fake-ip-filter lost local entry');
 if (!out.dns['nameserver-policy']['+.example.test']) throw new Error('nameserver-policy lost local entry');
@@ -230,7 +238,7 @@ console.log('JS_SMOKE_OK');
     builtin = {"DIRECT", "REJECT", "REJECT-DROP", "PROXY"}
     for gname, rhs in groups.items():
         gparts = [p.strip() for p in rhs.split(",")]
-        if gparts[0] == "select":
+        if gparts[0] in {"select", "fallback"}:
             for mem in gparts[1:]:
                 if "=" in mem:
                     continue

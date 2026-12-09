@@ -27,8 +27,14 @@ udp-policy-not-supported-behaviour = REJECT
 # Claude 专属家宽 (Fail-Closed)：首位为 REJECT，未手选或节点改名直接阻断，绝不泄露机房 IP
 🏠 AI 家宽 = select, REJECT, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*$
 
-# 其他 AI 服务（ChatGPT / Gemini / Copilot / Perplexity / Grok / Cursor 等）：默认日本节点
-🤖 AI 服务 = select, 🇯🇵 日本节点, 🇺🇸 美国节点, 🌐 非港自动, 🇸🇬 新加坡节点, 🇹🇼 台湾节点, 🏠 AI 家宽, 🚀 节点选择
+# 其他 AI 服务（ChatGPT / Gemini / Copilot / Perplexity / Grok / Cursor 等）：默认走固定节点+故障自动切日本
+🤖 AI 服务 = select, 🛡️ AI 故障转移, 📌 AI 固定节点, 🇯🇵 日本节点, 🇺🇸 美国节点, 🌐 非港自动, 🇸🇬 新加坡节点, 🇹🇼 台湾节点, 🏠 AI 家宽, 🚀 节点选择
+
+# AI 故障转移：平时固定走「📌 AI 固定节点」绝不因延迟抖动乱跳 IP，仅该节点故障时自动切换至「🇯🇵 日本节点」
+🛡️ AI 故障转移 = fallback, 📌 AI 固定节点, 🇯🇵 日本节点, 🌐 非港自动, url=https://www.gstatic.com/generate_204, interval=300, timeout=5
+
+# AI 固定节点：手动固定单选 1 个稳健的非港澳常规节点专供 ChatGPT / Gemini
+📌 AI 固定节点 = select, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|中国|回国|大陆|澳门|🇨🇳|🇲🇴|(?<![a-z])cn(?![a-z])|(?<![a-z])mo(?![a-z])|china|macau|macao)).*$
 
 # TikTok：默认自动选非香港、非中国大陆低延迟节点
 🎵 TikTok = select, 🌐 非港自动, 🇯🇵 日本节点, 🇸🇬 新加坡节点, 🇹🇼 台湾节点, 🇺🇸 美国节点, 🏠 AI 家宽, 🚀 节点选择

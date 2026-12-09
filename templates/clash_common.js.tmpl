@@ -202,11 +202,13 @@ function main(config, profileName) {
     });
   }
 
-  // 先注册底层组名以便上层 select 校验存在性
+  // 先注册底层组名以便上层 select/fallback 校验存在性
   groupNames.add(autoGroup.name);
   if (nonHkGroup) groupNames.add(nonHkGroup.name);
   for (const rg of builtRegionGroups) groupNames.add(rg.name);
   groupNames.add('🏠 AI 家宽');
+  groupNames.add('📌 AI 固定节点');
+  groupNames.add('🛡️ AI 故障转移');
   groupNames.add('🚀 节点选择');
 
   // 上层主策略组（按日常使用频率排在界面上方）
@@ -226,11 +228,32 @@ function main(config, profileName) {
     ...(requestedHomeProviders.length > 0 ? { use: requestedHomeProviders } : {})
   };
 
+  // 📌 AI 固定节点：手动固定单个常规非港澳节点给 ChatGPT/Gemini，日本节点置前避免未手选时跨区
+  const jpProxies = nonHkProxies.filter(n => JP_REGEX.test(n));
+  const otherNonHkProxies = nonHkProxies.filter(n => !JP_REGEX.test(n));
+  const aiFixedCandidates = [...jpProxies, ...otherNonHkProxies];
+  const aiFixedSelect = {
+    name: '📌 AI 固定节点',
+    type: 'select',
+    proxies: aiFixedCandidates.length > 0 ? aiFixedCandidates : (validProxies.length > 0 ? validProxies : ['DIRECT'])
+  };
+
+  // 🛡️ AI 故障转移：平时死锁「📌 AI 固定节点」绝不因延迟抖动乱跳 IP，仅故障超时时自动切至「🇯🇵 日本节点」
+  const aiFallbackGroup = {
+    name: '🛡️ AI 故障转移',
+    type: 'fallback',
+    proxies: pickExisting(['📌 AI 固定节点', '🇯🇵 日本节点', '🌐 非港自动', '⚡ 自动选择'], 'DIRECT'),
+    url: TEST_URL,
+    interval: 300,
+    timeout: 5000,
+    lazy: false
+  };
+
   const aiSelect = {
     name: '🤖 AI 服务',
     type: 'select',
     proxies: pickExisting(
-      ['🇯🇵 日本节点', '🇺🇸 美国节点', '🌐 非港自动', '🇸🇬 新加坡节点', '🇹🇼 台湾节点', '🌍 其他节点', '⚡ 自动选择', '🏠 AI 家宽', '🚀 节点选择'],
+      ['🛡️ AI 故障转移', '📌 AI 固定节点', '🇯🇵 日本节点', '🇺🇸 美国节点', '🌐 非港自动', '🇸🇬 新加坡节点', '🇹🇼 台湾节点', '🌍 其他节点', '⚡ 自动选择', '🏠 AI 家宽', '🚀 节点选择'],
       '🚀 节点选择'
     )
   };
@@ -266,6 +289,8 @@ function main(config, profileName) {
     mainSelect,
     aiHomeSelect,
     aiSelect,
+    aiFallbackGroup,
+    aiFixedSelect,
     tiktokSelect,
     mediaSelect,
     devSelect,
