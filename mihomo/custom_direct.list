@@ -1,7 +1,7 @@
 # NAME: custom_direct
 # FORMAT: mihomo classical text
-# UPDATED: 2026-12-09 10:45:04 UTC
-# TOTAL: 9
+# UPDATED: 2026-12-11 10:20:00 UTC
+# TOTAL: 14
 DOMAIN-SUFFIX,cls.cn
 DOMAIN-SUFFIX,10jqka.com.cn
 DOMAIN-SUFFIX,ynuf.alipay.com
@@ -11,3 +11,8 @@ DOMAIN-SUFFIX,mapi.m.jd.com
 DOMAIN-SUFFIX,ad.12306.cn
 DOMAIN-SUFFIX,ad.10010.com
 DOMAIN,cn.bing.com
+DOMAIN-SUFFIX,nvidia.com
+DOMAIN-SUFFIX,nvidia.cn
+DOMAIN-SUFFIX,geforce.com
+DOMAIN-SUFFIX,geforce.cn
+DOMAIN-SUFFIX,nvidiagrid.net
