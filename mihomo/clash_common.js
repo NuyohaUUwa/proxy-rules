@@ -76,7 +76,12 @@ const CUSTOM_DIRECT_DNS_DOMAINS = [
   "+.mapi.m.jd.com",
   "+.ad.12306.cn",
   "+.ad.10010.com",
-  "cn.bing.com"
+  "cn.bing.com",
+  "+.nvidia.com",
+  "+.nvidia.cn",
+  "+.geforce.com",
+  "+.geforce.cn",
+  "+.nvidiagrid.net"
 ];
 
 const INFO_REGEX = /(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)/i;
