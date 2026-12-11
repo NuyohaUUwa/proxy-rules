@@ -1,6 +1,6 @@
 # NAME: direct_extra
 # UPDATED: 2026-12-09 10:45:04 UTC
-# TOTAL: 906
+# TOTAL: 911
 DOMAIN-SUFFIX,cls.cn
 DOMAIN-SUFFIX,10jqka.com.cn
 DOMAIN-SUFFIX,ynuf.alipay.com
@@ -10,6 +10,11 @@ DOMAIN-SUFFIX,mapi.m.jd.com
 DOMAIN-SUFFIX,ad.12306.cn
 DOMAIN-SUFFIX,ad.10010.com
 DOMAIN,cn.bing.com
+DOMAIN-SUFFIX,nvidia.com
+DOMAIN-SUFFIX,nvidia.cn
+DOMAIN-SUFFIX,geforce.com
+DOMAIN-SUFFIX,geforce.cn
+DOMAIN-SUFFIX,nvidiagrid.net
 DOMAIN-SUFFIX,21vbc.com
 DOMAIN-SUFFIX,21vbluecloud.com
 DOMAIN-SUFFIX,21vbluecloud.net
