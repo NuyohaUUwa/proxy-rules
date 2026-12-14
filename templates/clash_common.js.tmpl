@@ -91,6 +91,16 @@ function main(config, profileName) {
     : [];
   delete config['x-local-prepend-rules'];
 
+  // EasyTier 公共节点，保留各设备原有的 TUN 开关和排除项。
+  const peerCidr = '38.147.105.194/32';
+  const peerRule = 'IP-CIDR,' + peerCidr + ',DIRECT,no-resolve';
+  if (!localPrependRules.includes(peerRule)) localPrependRules.push(peerRule);
+  const tun = config.tun || (config.tun = {});
+  const excluded = tun['route-exclude-address'];
+  tun['route-exclude-address'] = uniqueStrings([
+    ...(Array.isArray(excluded) ? excluded : []), peerCidr
+  ]);
+
   const configuredProviders =
     config['proxy-providers'] && typeof config['proxy-providers'] === 'object'
       ? Object.keys(config['proxy-providers']).filter(k => typeof k === 'string' && k.trim().length > 0)

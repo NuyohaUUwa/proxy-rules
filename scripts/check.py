@@ -136,6 +136,17 @@ const sample = {
   ]
 };
 const out = ctx.main(sample, 'test');
+const peer = '38.147.105.194/32';
+const direct = 'IP-CIDR,' + peer + ',DIRECT,no-resolve';
+if (!out.rules.includes(direct) || !out.tun['route-exclude-address'].includes(peer) || out.tun.enable)
+  throw new Error('Missing peer bypass or TUN enabled unexpectedly');
+const existing = ctx.main({
+  tun: { enable: false, 'route-exclude-address': ['192.0.2.0/24', peer] },
+  'x-local-prepend-rules': [direct]
+}, 'local');
+if (existing.tun.enable !== false || existing.tun['route-exclude-address'].join() !== '192.0.2.0/24,' + peer ||
+    existing.rules.filter(rule => rule === direct).length !== 1)
+  throw new Error('Peer bypass must preserve TUN settings and avoid duplicates');
 if ('x-local-prepend-rules' in out) throw new Error('x-local-prepend-rules not deleted');
 if ('x-home-proxy-providers' in out) throw new Error('x-home-proxy-providers not deleted');
 const aiHome = out['proxy-groups'].find(g => g.name === '🏠 AI 家宽');
