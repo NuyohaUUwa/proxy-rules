@@ -7,22 +7,56 @@ anthropic.com
 clau.de
 claude.com
 claude.dev
+claude.app
+claude.site
+claude.new
+claudeacademy.com
+chatbotclaude.com
+claudepages.dev
+claudestudio.com
 claudeusercontent.com
 claudemcpclient.com
 claudemcpcontent.com
 modelcontextprotocol.io
 anthropic.auth0.com
+anthropic.team
+anthropic-com.ghost.io
+anthropic.com.cdn.cloudflare.net
+ant.dev
+antspace.dev
 
 # 认证与静态资源精确域名
 =servd-anthropic-website.b-cdn.net
-=cdn.usefathom.com
 =cdn.growthbook.io
+
+# 第三方客服 / 监控 / 支付 / 反欺诈 / 推送依赖
+intercom.io
+intercomcdn.com
+intercomassets.com
+intercom-messenger.com
+us5.datadoghq.com
+browser-intake-us5-datadoghq.com
+r.stripe.com
+us.sentry.io
+siftscience.com
+fcmtoken.googleapis.com
+
+# 人机验证 / KYC 身份核验 / 埋点统计（统一走家宽防 IP 撕裂）
+hcaptcha.com
+challenges.cloudflare.com
+withpersona.com
+yoti.com
+statsigapi.net
+usefathom.com
 
 # 关键词兜底（拦截未来新子域/新服务）
 kw:anthropic
 kw:claude
 
 # IP CIDR / IPv6 / ASN 兜底（防止直连 IP 泄露）
+ip:34.8.0.0/16
+ip:153.61.208.0/20
+ip:153.61.224.0/22
 ip:160.79.104.0/21
 ip6:2607:6bc0::/48
 asn:399358
