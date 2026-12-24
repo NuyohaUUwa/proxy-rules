@@ -138,15 +138,35 @@ const sample = {
 const out = ctx.main(sample, 'test');
 const peer = '38.147.105.194/32';
 const direct = 'IP-CIDR,' + peer + ',DIRECT,no-resolve';
+const cfCidrs = ['198.41.192.0/20', '2606:4700:a0::/48', '2606:4700:a8::/48'];
+const cfRules = [
+  'DOMAIN-SUFFIX,argotunnel.com,DIRECT',
+  'DOMAIN-SUFFIX,cfargotunnel.com,DIRECT',
+  'IP-CIDR,198.41.192.0/20,DIRECT,no-resolve',
+  'IP-CIDR6,2606:4700:a0::/48,DIRECT,no-resolve',
+  'IP-CIDR6,2606:4700:a8::/48,DIRECT,no-resolve'
+];
 if (!out.rules.includes(direct) || !out.tun['route-exclude-address'].includes(peer) || out.tun.enable)
   throw new Error('Missing peer bypass or TUN enabled unexpectedly');
+for (const c of cfCidrs) {
+  if (!out.tun['route-exclude-address'].includes(c)) throw new Error('Missing CF Tunnel exclude CIDR: ' + c);
+}
+for (const r of cfRules) {
+  if (!out.rules.includes(r)) throw new Error('Missing CF Tunnel DIRECT rule: ' + r);
+}
+for (const f of ['+.argotunnel.com', '*.argotunnel.com', '+.cfargotunnel.com', '*.cfargotunnel.com']) {
+  if (!out.dns['fake-ip-filter'].includes(f)) throw new Error('Missing CF Tunnel fake-ip-filter: ' + f);
+}
 const existing = ctx.main({
   tun: { enable: false, 'route-exclude-address': ['192.0.2.0/24', peer] },
-  'x-local-prepend-rules': [direct]
+  'x-local-prepend-rules': [direct, 'DOMAIN-SUFFIX,argotunnel.com,🚀 节点选择', 'DOMAIN-SUFFIX,cfargotunnel.com,🚀 节点选择']
 }, 'local');
-if (existing.tun.enable !== false || existing.tun['route-exclude-address'].join() !== '192.0.2.0/24,' + peer ||
-    existing.rules.filter(rule => rule === direct).length !== 1)
-  throw new Error('Peer bypass must preserve TUN settings and avoid duplicates');
+if (existing.tun.enable !== false || existing.tun['route-exclude-address'].join() !== ['192.0.2.0/24', peer, ...cfCidrs].join() ||
+    existing.rules.filter(rule => rule === direct).length !== 1 ||
+    existing.rules.some(rule => rule.startsWith('DOMAIN-SUFFIX,argotunnel.com,') && !rule.endsWith(',DIRECT')) ||
+    existing.rules.some(rule => rule.startsWith('DOMAIN-SUFFIX,cfargotunnel.com,') && !rule.endsWith(',DIRECT')) ||
+    existing.rules.filter(rule => rule === 'DOMAIN-SUFFIX,argotunnel.com,DIRECT').length !== 1)
+  throw new Error('Bypass rules must preserve TUN settings, override stale proxy entries, and avoid duplicates');
 if ('x-local-prepend-rules' in out) throw new Error('x-local-prepend-rules not deleted');
 if ('x-home-proxy-providers' in out) throw new Error('x-home-proxy-providers not deleted');
 const aiHome = out['proxy-groups'].find(g => g.name === '🏠 AI 家宽');
