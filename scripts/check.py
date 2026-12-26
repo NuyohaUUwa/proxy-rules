@@ -194,6 +194,9 @@ const aiFix = out['proxy-groups'].find(g => g.name === '📌 AI 固定节点');
 if (!aiFix || aiFix.type !== 'select' || aiFix.proxies[0] !== '🇯🇵 日本 01' || aiFix.use) {
   throw new Error('📌 AI 固定节点 must be select with JP first and no use');
 }
+if (!aiFix.proxies.includes('🇺🇸 US-Direct-Home 01') || aiFix.proxies.includes('🇸🇬 新加坡 01') || aiFix.proxies.includes('🇩🇪 德国 01')) {
+  throw new Error('📌 AI 固定节点 must include only JP/US nodes when available');
+}
 if (!out.dns || out.dns.ipv6 !== true) throw new Error('DNS must inherit ipv6');
 if (!out.dns['fake-ip-filter'].includes('+.example.test')) throw new Error('fake-ip-filter lost local entry');
 if (!out.dns['nameserver-policy']['+.example.test']) throw new Error('nameserver-policy lost local entry');
@@ -268,8 +271,8 @@ console.log('JS_SMOKE_OK');
     if "家宽" not in ai_home_rhs or "20x" not in ai_home_rhs or "hk" not in ai_home_rhs.lower():
         errors.append("[SR] 🏠 AI 家宽 must filter residential keywords and exclude HK/MO/CN/20x")
     ai_fixed_rhs = groups.get("📌 AI 固定节点", "")
-    if not ai_fixed_rhs.startswith("select,") or "hk" not in ai_fixed_rhs.lower() or "macau" not in ai_fixed_rhs.lower():
-        errors.append("[SR] 📌 AI 固定节点 must be manual select excluding HK/MO/CN")
+    if not ai_fixed_rhs.startswith("select,") or "日本" not in ai_fixed_rhs or "美国" not in ai_fixed_rhs or "hk" not in ai_fixed_rhs.lower():
+        errors.append("[SR] 📌 AI 固定节点 must be manual select filtering JP/US and excluding HK/MO/CN")
 
     builtin = {"DIRECT", "REJECT", "REJECT-DROP", "PROXY"}
     for gname, rhs in groups.items():

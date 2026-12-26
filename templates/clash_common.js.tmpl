@@ -271,14 +271,14 @@ function main(config, profileName) {
     ...(requestedHomeProviders.length > 0 ? { use: requestedHomeProviders } : {})
   };
 
-  // 📌 AI 固定节点：手动固定单个常规非港澳节点给 ChatGPT/Gemini，日本节点置前避免未手选时跨区
+  // 📌 AI 固定节点：手动固定单个日本或美国常规节点给 ChatGPT/Gemini，日本置前避免未手选时跨区
   const jpProxies = nonHkProxies.filter(n => JP_REGEX.test(n));
-  const otherNonHkProxies = nonHkProxies.filter(n => !JP_REGEX.test(n));
-  const aiFixedCandidates = [...jpProxies, ...otherNonHkProxies];
+  const usProxies = nonHkProxies.filter(n => US_REGEX.test(n) && !JP_REGEX.test(n));
+  const aiFixedCandidates = [...jpProxies, ...usProxies];
   const aiFixedSelect = {
     name: '📌 AI 固定节点',
     type: 'select',
-    proxies: aiFixedCandidates.length > 0 ? aiFixedCandidates : (validProxies.length > 0 ? validProxies : ['DIRECT'])
+    proxies: aiFixedCandidates.length > 0 ? aiFixedCandidates : (nonHkProxies.length > 0 ? nonHkProxies : (validProxies.length > 0 ? validProxies : ['DIRECT']))
   };
 
   // 🛡️ AI 故障转移：平时死锁「📌 AI 固定节点」绝不因延迟抖动乱跳 IP，仅故障超时时自动切至「🇯🇵 日本节点」
