@@ -268,8 +268,8 @@ console.log('JS_SMOKE_OK');
     if "家宽" not in ai_home_rhs or "20x" not in ai_home_rhs or "hk" not in ai_home_rhs.lower():
         errors.append("[SR] 🏠 AI 家宽 must filter residential keywords and exclude HK/MO/CN/20x")
     ai_fixed_rhs = groups.get("📌 AI 固定节点", "")
-    if not ai_fixed_rhs.startswith("select,") or "日本" not in ai_fixed_rhs:
-        errors.append("[SR] 📌 AI 固定节点 must be select filtering Japan nodes")
+    if not ai_fixed_rhs.startswith("select,") or "hk" not in ai_fixed_rhs.lower() or "macau" not in ai_fixed_rhs.lower():
+        errors.append("[SR] 📌 AI 固定节点 must be manual select excluding HK/MO/CN")
 
     builtin = {"DIRECT", "REJECT", "REJECT-DROP", "PROXY"}
     for gname, rhs in groups.items():
