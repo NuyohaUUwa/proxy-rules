@@ -265,6 +265,17 @@ console.log('JS_SMOKE_OK');
     parts = [p.strip() for p in ai_home_rhs.split(",")]
     if len(parts) < 2 or parts[0] != "select" or parts[1] != "REJECT":
         errors.append("[SR] 🏠 AI 家宽 must be Fail-Closed (select, REJECT, ...)")
+    if "policy-regex-filter=" in ai_home_rhs:
+        errors.append("[SR] 🏠 AI 家宽 must not carry policy-regex-filter directly (use 🏠 家宽候选 so REJECT stays default)")
+    home_cand_rhs = groups.get("🏠 家宽候选", "")
+    if "家宽" not in home_cand_rhs or "20x" not in home_cand_rhs or "hk" not in home_cand_rhs.lower():
+        errors.append("[SR] 🏠 家宽候选 must filter residential keywords and exclude HK/MO/CN/20x")
+    ai_fixed_rhs = groups.get("📌 AI 固定节点", "")
+    af_parts = [p.strip() for p in ai_fixed_rhs.split(",")]
+    if len(af_parts) < 2 or af_parts[0] != "select" or af_parts[1] != "🇯🇵 日本固定候选":
+        errors.append("[SR] 📌 AI 固定节点 must default to 🇯🇵 日本固定候选 (select, 🇯🇵 日本固定候选, ...)")
+    if "日本" not in groups.get("🇯🇵 日本固定候选", ""):
+        errors.append("[SR] 🇯🇵 日本固定候选 must filter Japan nodes")
 
     builtin = {"DIRECT", "REJECT", "REJECT-DROP", "PROXY"}
     for gname, rhs in groups.items():

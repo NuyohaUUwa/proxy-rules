@@ -518,7 +518,7 @@ function main(config, profileName) {
     // Layer 5: Apple 中国区 & 微软中国 / Windows Update 直连
     'RULE-SET,direct_extra,DIRECT',
 
-    // Layer 6: 其他海外 AI 服务 (默认日本)
+    // Layer 6: 其他海外 AI 服务 (默认 🛡️ AI 故障转移)
     ...(HAS_CUSTOM_AI ? ['RULE-SET,custom_ai,🤖 AI 服务'] : []),
     'RULE-SET,ai,🤖 AI 服务',
 
