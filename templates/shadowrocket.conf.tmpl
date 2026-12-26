@@ -24,9 +24,8 @@ udp-policy-not-supported-behaviour = REJECT
 # 主日常海外分流：默认全节点自动测速选最快，可随时手动切地区或选 PROXY 跟随首页单节点
 🚀 节点选择 = select, ⚡ 自动选择, 🇭🇰 香港节点, 🇹🇼 台湾节点, 🇯🇵 日本节点, 🇸🇬 新加坡节点, 🇺🇸 美国节点, 🌍 其他节点, 🏠 AI 家宽, PROXY, DIRECT
 
-# Claude 专属家宽 (Fail-Closed)：拆为纯静态外层（无正则，默认严锁 REJECT）+ 严格家宽候选子组，绝不混入机房/港澳/20x 节点
-🏠 AI 家宽 = select, REJECT, 🏠 家宽候选
-🏠 家宽候选 = select, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|澳门|🇲🇴|(?<![a-z])mo(?![a-z])|macau|macao|中国|回国|大陆|🇨🇳|(?<![a-z])cn(?![a-z])|china|20x)).*(家宽|住宅|(?<![a-z])isp(?![a-z])|residential).*$
+# Claude 专属家宽 (Fail-Closed)：首位 REJECT，仅筛选非港澳/非大陆/非 20x 的家宽/住宅节点（严禁混入机房节点）
+🏠 AI 家宽 = select, REJECT, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|澳门|🇲🇴|(?<![a-z])mo(?![a-z])|macau|macao|中国|回国|大陆|🇨🇳|(?<![a-z])cn(?![a-z])|china|20x)).*(家宽|住宅|(?<![a-z])isp(?![a-z])|residential).*$
 
 # 其他 AI 服务（ChatGPT / Gemini / Copilot / Perplexity / Grok / Cursor 等）：默认走固定节点+故障自动切日本
 🤖 AI 服务 = select, 🛡️ AI 故障转移, 📌 AI 固定节点, 🇯🇵 日本节点, 🇺🇸 美国节点, 🌐 非港自动, 🇸🇬 新加坡节点, 🇹🇼 台湾节点, 🏠 AI 家宽, 🚀 节点选择
@@ -34,10 +33,8 @@ udp-policy-not-supported-behaviour = REJECT
 # AI 故障转移：平时固定走「📌 AI 固定节点」绝不因延迟抖动乱跳 IP，仅该节点故障时自动切换至「🇯🇵 日本节点」
 🛡️ AI 故障转移 = fallback, 📌 AI 固定节点, 🇯🇵 日本节点, 🌐 非港自动, url=https://www.gstatic.com/generate_204, interval=300, timeout=5
 
-# AI 固定节点：默认落入日本单一固定节点（无测速抖动），如需改美/新/台可在「🌐 其他非港候选」手动单选
-📌 AI 固定节点 = select, 🇯🇵 日本固定候选, 🌐 其他非港候选
-🇯🇵 日本固定候选 = select, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka).*$
-🌐 其他非港候选 = select, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining|港|🇭🇰|(?<![a-z])hk(?![a-z])|hong\s*kong|中国|回国|大陆|澳门|🇨🇳|🇲🇴|(?<![a-z])cn(?![a-z])|(?<![a-z])mo(?![a-z])|china|macau|macao|日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka)).*$
+# AI 固定节点：手动单选 1 个日本常规节点（避免默认落到订阅首位的非日本节点；想切美/新/台直接在「🤖 AI 服务」切换）
+📌 AI 固定节点 = select, policy-regex-filter=(?i)^(?!.*(剩余|流量|到期|过期|重置|套餐|官网|网址|公告|通知|客服|群组|频道|失联|订阅|Expire|Traffic|Reset|Remaining)).*(日本|东京|大阪|埼玉|深日|沪日|京日|广日|日\s*[-_]?\d|🇯🇵|(?<![a-z])jp(?![a-z])|japan|tokyo|osaka).*$
 
 # TikTok：默认自动选非香港、非中国大陆低延迟节点
 🎵 TikTok = select, 🌐 非港自动, 🇯🇵 日本节点, 🇸🇬 新加坡节点, 🇹🇼 台湾节点, 🇺🇸 美国节点, 🏠 AI 家宽, 🚀 节点选择
